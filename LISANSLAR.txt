@@ -1,0 +1,64 @@
+﻿NEXILE: KAYNAKLAR VE LİSANSLAR
+
+Nexile ücretsiz bir hayran projesidir. Grinding Gear Games ile bağlantısı yoktur ve
+onun tarafından onaylanmamıştır. Path of Exile adı, oyun verileri, metinleri ve resimleri
+Grinding Gear Games'e aittir. Uygulama olduğu gibi sunulur, garantisi yoktur.
+
+TİCARİ KULLANIM
+turkce.json, poe2db.tw sitesindeki Türkçe adlardan derlendi ve CC BY-NC-SA 3.0 ile
+paylaşılır. Bu lisans ticari kullanıma izin vermez. Uygulamadan para kazanılacaksa önce
+bu dosya çıkarılmalı ya da başka bir kaynaktan yeniden hazırlanmalıdır. Grinding Gear
+Games'in kendi koşullarına da o zaman bakılmalıdır.
+Değişiklik: adlar ve stat satırları eşleştirildi, kısaltıldı.
+Kaynak: https://poe2db.tw/tr/   Lisans: https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+RESİMLER
+Eşya ve gem resimleri pakette yoktur, oyunun kendi sitesinden (web.poecdn.com) açılır.
+
+PATH OF BUILDING POE2 (agac.json, gemler.json)
+https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+
+Copyright (c) 2016 David Gowor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+EXILED EXCHANGE 2 (resim.json, pazar.json, eşya türleri)
+https://github.com/Kvan7/Exiled-Exchange-2
+
+MIT License
+
+Copyright (c) 2020 Alexander Drozdov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
