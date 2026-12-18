@@ -1,13 +1,17 @@
 {
- "surum": 14,
+ "surum": 15,
  "not": [
-  "İlk yayın."
+  "Her skill için: ne işe yarar, build'inde neden var, ne zaman açılır, ne zaman basılır. Bütün sınıflarda.",
+  "Boss'ta hangi sırayla basacağın artık her build'de yazıyor.",
+  "Build yolunda her aşamada neyin yeni geldiği ve neyi bırakacağın görünüyor.",
+  "Yeni Haritalar bölümü: hazır mısın, sıradaki adım ne. Waystone'un üzerinde Ctrl+C yaparsan girip girmemeni söyler.",
+  "Resmi olmayan gem ve eşyalara kendi çizimlerimiz eklendi."
  ],
  "dosyalar": {
   "servis.ps1": "158a9497887cbf1595aab17484e9827a038c5d35e2d80997be82a27ae9694bed",
-  "sayfa.html": "96cd695fa8e60466aafeb0c15a6a00ee39d191bb4acf618af8bd47d26ebd253e",
+  "sayfa.html": "2ffd069fe9e0d63fb20b530b60c448d48409e719c743b52738636e81b60013f0",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
-  "gemler.json": "eb47cb3218d70a29cb5e978186b77f7d4eaa579a529b6f1caf0db448b3cb5958",
+  "gemler.json": "020e85316b1f272aef209a45bf135b318216d4460e98c983f63fe429b1dab28c",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
   "turkce.json": "8626e6e26c4eddd64754b117db790606cd6df946e04b51d0307b044728c53ac1",
   "pazar.json": "37860602f8553a0e50ad609b5c074aee2b5b828e9e8802c964221d9af31a35ef",

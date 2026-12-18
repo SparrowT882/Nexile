@@ -17,7 +17,8 @@
 6. Eşyalar: "Üstümdekileri okut"a bas, oyunda üstündeki 8 parçada Ctrl+C.
 7. Ganimet: yerden aldığın eşyada Ctrl+C yap, tak / sakla / sat / bırak der.
 8. İlk açılışta kısa bir öğretici çıkar, "Nasıl kullanılır?" ile yeniden açılır.
-9. "Küçük pencere" oyunun yanında duran dar görünümü açar.
+9. Haritalar: act'ler bitince Görevler sekmesinde. Waystone'un üzerinde Ctrl+C yap, girip girmemeni söyler.
+10. "Küçük pencere" oyunun yanında duran dar görünümü açar.
 
 Windows gerekir. Oyun dili İngilizce ya da Türkçe olabilir. Client.txt bulunamazsa açılan pencereden
 oyun klasöründeki logs\Client.txt dosyasını seç.
