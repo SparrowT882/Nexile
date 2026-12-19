@@ -1,6 +1,6 @@
 ﻿# Nexile: oyunun Client.txt kaydini ve oyunda Ctrl+C ile kopyalanan esyayi okur.
 # Oyuna tus gondermez, oyun dosyasini degistirmez. Internete yalnizca sen build linki yukleyince baglanir. Sayfa esya resimlerini web.poecdn.com adresinden alir.
-param([string]$Log, [string]$ClipTest, [string]$Veri, [switch]$App, [switch]$Sessiz)
+param([string]$Log, [string]$ClipTest, [string]$Veri, [switch]$App, [switch]$Sessiz, [switch]$Pencere)
 $ErrorActionPreference = 'Stop'
 $port = 48213
 $url = "http://localhost:$port/"
@@ -31,11 +31,143 @@ function Find-Browser {
     }
   }
 }
-function Open-Page {
-  if ($ClipTest -or $Sessiz) { return }
+function Open-Tarayici {
   $exe = Find-Browser
   if ($exe) { try { Start-Process -FilePath $exe -ArgumentList "--app=$url", '--window-size=1140,900'; return } catch { } }
   Start-Process $url
+}
+# ---- Nexile'in kendi penceresi: Microsoft WebView2. Asagidaki dosyalar Microsoft imzalidir, ozeti tutmayan yuklenmez.
+$wv = [ordered]@{
+  'Microsoft.Web.WebView2.Core.dll' = '8219A3135436C147F8EB02FB831E99596103EEBC18B6D7B794CA93F4C67018A2'
+  'Microsoft.Web.WebView2.WinForms.dll' = 'C48F8D729DC531288D2C53A6241EFFE7922ED1B947850B2442008A945C098C48'
+  'WebView2Loader.dll' = 'EB5335EDEAA6F2122C044E82AAB2351DC8C9B4E0FE5E578C71922FB61BE285E7'
+}
+function Test-Wv([string]$a) {
+  $f = Join-Path $PSScriptRoot $a
+  return (Test-Path -LiteralPath $f) -and (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -eq $wv[$a]
+}
+function Get-Wv {
+  if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { return $false }
+  foreach ($a in $wv.Keys) {
+    if (Test-Wv $a) { continue }
+    # Eski surumden guncelleyende dosyalar yoktur, bir kez indirilir
+    if (-not (Get-Adres)) { return $false }
+    $t = Join-Path $PSScriptRoot "$a.yeni"
+    try {
+      [IO.File]::WriteAllBytes($t, (Get-Uzak "pencere/$a"))
+      if ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -ne $wv[$a] -or (Get-AuthenticodeSignature -LiteralPath $t).Status -ne 'Valid') { return $false }
+      [IO.File]::Copy($t, (Join-Path $PSScriptRoot $a), $true)
+    } catch { return $false } finally { if (Test-Path -LiteralPath $t) { [IO.File]::Delete($t) } }
+  }
+  return $true
+}
+function Open-Page {
+  if ($ClipTest -or $Sessiz) { return }
+  if (Get-Wv) {
+    $a = '-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'servis.ps1') + '" -Pencere'
+    if ($Veri) { $a += ' -Veri "' + $Veri + '"' }
+    try { Start-Process -FilePath (Get-Process -Id $PID).Path -ArgumentList $a -WindowStyle Hidden; return } catch { }
+  }
+  Open-Tarayici
+}
+function New-Gorunum([string]$adres) {
+  $w = New-Object Microsoft.Web.WebView2.WinForms.WebView2
+  $w.Dock = 'Fill'; $w.DefaultBackgroundColor = $renk
+  $k = New-Object Microsoft.Web.WebView2.WinForms.CoreWebView2CreationProperties
+  $k.UserDataFolder = Join-Path $env:LOCALAPPDATA 'Nexile\pencere'
+  $w.CreationProperties = $k
+  $w.add_CoreWebView2InitializationCompleted({
+    param($g, $e)
+    if (-not $e.IsSuccess) { $script:olmadi = $true; $form.Close(); return }
+    $g.CoreWebView2.Settings.IsStatusBarEnabled = $false
+    # Nexile disindaki adresler normal tarayicida acilir
+    $g.CoreWebView2.add_NewWindowRequested({
+      param($g2, $e2)
+      $e2.Handled = $true
+      if ($e2.Uri.StartsWith($url + '?mini')) { Open-Mini $e2.Uri } elseif ($e2.Uri -match '^https?://') { Start-Process $e2.Uri }
+    })
+    $g.CoreWebView2.add_NavigationStarting({
+      param($g2, $e2)
+      if ($e2.Uri.StartsWith($url) -or $e2.Uri.StartsWith('about:')) { return }
+      $e2.Cancel = $true
+      if ($e2.Uri -match '^https?://') { Start-Process $e2.Uri }
+    })
+  })
+  $w.Source = [Uri]$adres
+  return $w
+}
+function New-Cerceve([string]$ad) {
+  $f = New-Object System.Windows.Forms.Form
+  $f.Text = $ad; $f.BackColor = $renk; $f.AutoScaleMode = 'None'; $f.StartPosition = 'Manual'
+  $f.Icon = New-Object System.Drawing.Icon (Join-Path $PSScriptRoot 'simge.ico')
+  $f.add_HandleCreated({ param($g, $e) $v = 1; try { [void][NexilePencere]::DwmSetWindowAttribute($g.Handle, 20, [ref]$v, 4) } catch { } })
+  return $f
+}
+# Yer ve boyut hatirlanir. Ekran cikarildiysa ana ekrana doner.
+function Set-Yer($f, [string]$dosya, [int]$en, [int]$boy, [bool]$kose) {
+  $a = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+  $en = [Math]::Min([int]($en * $olcek), $a.Width); $boy = [Math]::Min([int]($boy * $olcek), $a.Height)
+  $y = if ($kose) { New-Object System.Drawing.Rectangle (($a.Right - $en - 16), ($a.Top + 60), $en, $boy) } else { New-Object System.Drawing.Rectangle (($a.Left + [int](($a.Width - $en) / 2)), ($a.Top + [int](($a.Height - $boy) / 2)), $en, $boy) }
+  $tam = $false
+  try {
+    $p = ([IO.File]::ReadAllText($dosya)).Split(',')
+    $k = New-Object System.Drawing.Rectangle ([int]$p[0]), ([int]$p[1]), ([int]$p[2]), ([int]$p[3])
+    if ($k.Width -ge 200 -and $k.Height -ge 200 -and @([System.Windows.Forms.Screen]::AllScreens | Where-Object { $_.WorkingArea.Contains($k.X + 60, $k.Y + 20) }).Count) { $y = $k; $tam = $p[4] -eq '1' }
+  } catch { }
+  $f.Bounds = $y
+  if ($tam) { $f.WindowState = 'Maximized' }
+}
+function Save-Yer($f, [string]$dosya) {
+  try { $b = if ($f.WindowState -eq 'Normal') { $f.Bounds } else { $f.RestoreBounds }; [IO.File]::WriteAllText($dosya, ('{0},{1},{2},{3},{4}' -f $b.X, $b.Y, $b.Width, $b.Height, [int]($f.WindowState -eq 'Maximized'))) } catch { }
+}
+# Kucuk pencere oyunun ustunde kalir
+function Open-Mini([string]$adres) {
+  if ($script:mini -and -not $script:mini.IsDisposed) { $script:mini.WindowState = 'Normal'; $script:mini.Activate(); return }
+  $script:mini = New-Cerceve (Dil 'Nexile küçük pencere' 'Nexile small window')
+  $script:mini.TopMost = $true
+  Set-Yer $script:mini $yerMini 360 480 $true
+  $script:mini.Controls.Add((New-Gorunum $adres))
+  $script:mini.add_FormClosing({ param($g, $e) Save-Yer $g $yerMini })
+  $script:mini.Show()
+}
+if ($Pencere) {
+  $script:olmadi = $false; $script:mini = $null
+  $benim = $true; $tek = New-Object Threading.Mutex ($false, 'Nexile.Pencere'); try { $benim = $tek.WaitOne(0) } catch [Threading.AbandonedMutexException] { }
+  $cagri = New-Object Threading.EventWaitHandle ($false, 'AutoReset', 'Nexile.OneGel')
+  # Zaten acik bir pencere varsa ikincisi acilmaz, o one gelir
+  if (-not $benim) { [void]$cagri.Set(); exit }
+  try {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class NexilePencere {
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
+  [DllImport("shell32.dll")] public static extern int SetCurrentProcessExplicitAppUserModelID([MarshalAs(UnmanagedType.LPWStr)] string id);
+  [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
+}
+'@
+    try { [void][NexilePencere]::SetProcessDpiAwarenessContext([IntPtr](-4)) } catch { }
+    try { [void][NexilePencere]::SetCurrentProcessExplicitAppUserModelID('Nexile') } catch { }
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    foreach ($a in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll') { [void][Reflection.Assembly]::UnsafeLoadFrom((Join-Path $PSScriptRoot $a)) }
+    [Microsoft.Web.WebView2.Core.CoreWebView2Environment]::SetLoaderDllFolderPath($PSScriptRoot)
+    [void][Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString()
+    $renk = [System.Drawing.Color]::FromArgb(15, 13, 10)
+    $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $olcek = $g0.DpiX / 96; $g0.Dispose()
+    if ($Veri) { [void][IO.Directory]::CreateDirectory($Veri) }
+    $yer = Join-Path $Veri 'pencere.txt'; $yerMini = Join-Path $Veri 'pencere-mini.txt'
+    $form = New-Cerceve 'Nexile'
+    Set-Yer $form $yer 1280 900 $false
+    $form.Controls.Add((New-Gorunum $url))
+    $form.add_FormClosing({ param($g, $e) Save-Yer $g $yer; if ($script:mini -and -not $script:mini.IsDisposed) { $script:mini.Close() } })
+    $saat = New-Object System.Windows.Forms.Timer; $saat.Interval = 400
+    $saat.add_Tick({ if ($cagri.WaitOne(0)) { if ($form.WindowState -eq 'Minimized') { $form.WindowState = 'Normal' }; $form.TopMost = $true; $form.Activate(); $form.TopMost = $false } })
+    $saat.Start()
+    [System.Windows.Forms.Application]::Run($form)
+  } catch { $script:olmadi = $true }
+  if ($script:olmadi) { Open-Tarayici; exit }
+  try { [void](Invoke-WebRequest -Uri ($url + 'kapan') -Method Post -UseBasicParsing -TimeoutSec 4) } catch { }
+  exit
 }
 
 Add-Type -TypeDefinition @'
@@ -170,6 +302,37 @@ function Get-BuildText([string]$u) {
   return [string]$r.Content
 }
 
+# Mobalytics rehberi normal tarayicida acilir. Indirme dugmesine kullanici basar, servis sayfanin icini okumaz.
+# Yalnizca bu bekleme sirasinda Indirilenler klasorune bakilir ve yalnizca yeni inen build dosyasi alinir.
+$bekleme = $null
+function Get-Rehber([string]$u) {
+  if ($u -match '^(?:https?://)?(?:www\.)?mobalytics\.gg/((?:\w\w_\w\w/)?poe-2/[\w\-/%.]+)') { return 'https://mobalytics.gg/' + $Matches[1] }
+  return $null
+}
+function Get-Indirilenler {
+  if ($ClipTest) { return $env:NEXILE_INDIR }
+  $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+  $d = try { [Environment]::ExpandEnvironmentVariables((Get-ItemProperty -LiteralPath $k -ErrorAction Stop).'{374DE290-123F-4565-9164-39C4925E467B}') } catch { '' }
+  if (-not $d -or -not (Test-Path -LiteralPath $d)) { $d = Join-Path $env:USERPROFILE 'Downloads' }
+  return $d
+}
+function Find-Indirilen {
+  $d = Get-Indirilenler
+  if (-not $bekleme -or -not $d -or -not (Test-Path -LiteralPath $d)) { return $null }
+  foreach ($f in @(Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Extension -in '.zip', '.build' -and $_.Length -gt 0 -and $_.Length -lt 5MB -and ($_.LastWriteTimeUtc -gt $bekleme -or $_.CreationTimeUtc -gt $bekleme) } | Sort-Object LastWriteTimeUtc -Descending)) {
+    try { $b = [IO.File]::ReadAllBytes($f.FullName) } catch { continue }
+    # ZIP ise icinde .build olmali, degilse baska bir indirmedir
+    if ($f.Extension -eq '.zip') {
+      Add-Type -AssemblyName System.IO.Compression
+      $var = $false
+      try { $m = New-Object IO.MemoryStream(, $b); $z = New-Object IO.Compression.ZipArchive($m); $var = [bool]@($z.Entries | Where-Object { $_.Name -like '*.build' }).Count; $z.Dispose() } catch { }
+      if (-not $var) { continue }
+    }
+    return @{ ad = $f.Name; b = [Convert]::ToBase64String($b) }
+  }
+  return $null
+}
+
 # ---- Guncelleme: yalnizca guncelle.txt icindeki adresten, yalnizca asagidaki dosyalar, sha256 tutarsa kurulur.
 # Kendiliginden kurulmaz, sayfadaki Guncelle dugmesine basilir.
 $parca = 'servis.ps1', 'sayfa.html', 'agac.json', 'gemler.json', 'resim.json', 'turkce.json', 'pazar.json', 'simge.ico'
@@ -282,6 +445,20 @@ while ($true) {
           $u = Get-BuildUrl $q.QueryString['u']
           if (-not $mine -or -not $u) { Send $c 'desteklenmeyen link' 'text/plain; charset=utf-8' 400; break }
           try { Send $c (Get-BuildText $u) 'text/plain; charset=utf-8' } catch { Send $c 'site yanit vermedi' 'text/plain; charset=utf-8' 502 }
+        }
+        '/bekle' {
+          if ($q.HttpMethod -ne 'POST' -or $o -ne $url.TrimEnd('/')) { Send $c '' 'text/plain' 403; break }
+          if ($q.Url.Query -eq '?dur') { $bekleme = $null; Send $c '' 'text/plain'; break }
+          $u = Get-Rehber $q.QueryString['u']
+          if (-not $u) { Send $c '' 'text/plain' 400; break }
+          $bekleme = [DateTime]::UtcNow
+          if (-not $ClipTest) { Start-Process $u }
+          Send $c $u 'text/plain'
+        }
+        '/indirilen' {
+          if (-not $mine) { Send $c '{}' 'application/json' 403; break }
+          $r = Find-Indirilen
+          Send $c $(if ($r) { ConvertTo-Json -InputObject $r -Compress } else { '{}' }) 'application/json; charset=utf-8'
         }
         '/agac.json' { Send $c ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'agac.json'), $utf8)) 'application/json; charset=utf-8' }
         '/resim.json' { Send $c ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'resim.json'), $utf8)) 'application/json; charset=utf-8' }

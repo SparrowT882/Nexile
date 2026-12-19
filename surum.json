@@ -1,18 +1,14 @@
 {
- "surum": 19,
+ "surum": 20,
  "not": [
-  "Daha sade görünüm, renk temaları ve İngilizce",
-  "Birden fazla karakterin varsa bulunduğun bölge artık doğru karaktere yazılır.",
-  "Nexile tarayıcı sekmesinde açılıyorsa düzeldi: Edge, Chrome, Brave ya da Vivaldi kuruluysa ayrı pencerede açılır."
+  "Nexile'ın kendi penceresi var, Mobalytics neredeyse tek tık"
  ],
  "en": [
-  "A simpler look, colour themes and English",
-  "If you have more than one character, the area you are in now goes to the right one.",
-  "Fixed Nexile opening in a browser tab: it opens in its own window if Edge, Chrome, Brave or Vivaldi is installed."
+  "Nexile has its own window, and Mobalytics takes almost one click"
  ],
  "dosyalar": {
-  "servis.ps1": "da0c160119c95767e5e13554d032dbed318cccf893522f86449acc8024360648",
-  "sayfa.html": "d96ff6fed983768ddc6cafc12cb51641508644610ccdbed542e8b77d2d1e267d",
+  "servis.ps1": "7b8dee7815a41a1994051431e9c501567daf87deff63d54d13bf32726b1b2c16",
+  "sayfa.html": "fff4e4a8ed5698891db831b9108014087a51fdc54601f8dbde9c18451b1bf016",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
