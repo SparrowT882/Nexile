@@ -330,7 +330,7 @@ function Get-BuildText([string]$u) {
 
 # Mobalytics ve Maxroll rehberi normal tarayicida acilir. Indirme dugmesine kullanici basar, servis sayfanin icini okumaz.
 # Yalnizca bu bekleme sirasinda Indirilenler klasorune bakilir ve yalnizca yeni inen build dosyasi alinir.
-$bekleme = $null
+$bekleme = $null; $alinan = @{}
 function Get-Rehber([string]$u) {
   if ($u -match '^(?:https?://)?(?:www\.)?mobalytics\.gg/((?:\w\w_\w\w/)?poe-2/[\w\-/%.]+)') { return 'https://mobalytics.gg/' + $Matches[1] }
   # Maxroll: sayfa dogrudan indirme dugmesinin oldugu bolumde acilir
@@ -347,7 +347,9 @@ function Get-Indirilenler {
 function Find-Indirilen {
   $d = Get-Indirilenler
   if (-not $bekleme -or -not $d -or -not (Test-Path -LiteralPath $d)) { return $null }
-  foreach ($f in @(Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Extension -in '.zip', '.build' -and $_.Length -gt 0 -and $_.Length -lt 5MB -and ($_.LastWriteTimeUtc -gt $bekleme -or $_.CreationTimeUtc -gt $bekleme) } | Sort-Object LastWriteTimeUtc -Descending)) {
+  foreach ($f in @(Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Extension -in '.zip', '.build' -and $_.Length -gt 0 -and $_.Length -lt 5MB -and ($_.LastWriteTimeUtc -gt $bekleme -or $_.CreationTimeUtc -gt $bekleme) } | Sort-Object LastWriteTimeUtc)) {
+    $iz = $f.FullName + '|' + $f.Length + '|' + $f.LastWriteTimeUtc.Ticks
+    if ($alinan.ContainsKey($iz)) { continue }
     try { $b = [IO.File]::ReadAllBytes($f.FullName) } catch { continue }
     # ZIP ise icinde .build olmali, degilse baska bir indirmedir
     if ($f.Extension -eq '.zip') {
@@ -356,6 +358,7 @@ function Find-Indirilen {
       try { $m = New-Object IO.MemoryStream(, $b); $z = New-Object IO.Compression.ZipArchive($m); $var = [bool]@($z.Entries | Where-Object { $_.Name -like '*.build' }).Count; $z.Dispose() } catch { }
       if (-not $var) { continue }
     }
+    $alinan[$iz] = 1
     return @{ ad = $f.Name; b = [Convert]::ToBase64String($b) }
   }
   return $null
@@ -479,7 +482,7 @@ while ($true) {
           if ($q.Url.Query -eq '?dur') { $bekleme = $null; Send $c '' 'text/plain'; break }
           $u = Get-Rehber $q.QueryString['u']
           if (-not $u) { Send $c '' 'text/plain' 400; break }
-          $bekleme = [DateTime]::UtcNow
+          $bekleme = [DateTime]::UtcNow; $alinan.Clear()
           if (-not $ClipTest) { Start-Process $u }
           Send $c $u 'text/plain'
         }

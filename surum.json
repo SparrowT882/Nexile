@@ -1,16 +1,16 @@
 {
- "surum": 23,
+ "surum": 24,
  "not": [
-  "Maxroll rehberleri de artık tek düğmeyle geliyor: linki yapıştır, açılan sayfada \"Download Build File\"a bas, gerisini Nexile yapar.",
-  "Windows'un yanlış virüs uyarısını azaltmak için Nexile artık kurulum dosyası indirip çalıştırmıyor."
+  "Parça parça inen rehberler artık doğru sırada",
+  "Build yolunda skiller level aralıklarına göre gruplandı, şu anki aralığın işaretli."
  ],
  "en": [
-  "Maxroll guides now load with one button too: paste the link, press \"Download Build File\" on the page that opens, and Nexile does the rest.",
-  "To reduce false virus alerts from Windows, Nexile no longer downloads or runs installer files."
+  "Guides that come in parts now load in the right order",
+  "The build path groups skills by level range and marks the one you are in."
  ],
  "dosyalar": {
-  "servis.ps1": "d33c638ccb42c8fa6239560b4a8b63856d3df5d40ebfeb9ead38de0100b930b0",
-  "sayfa.html": "95a7e8d3991ed953905f71dc9d33982ef5f3d88a67191642348e257ef9346876",
+  "servis.ps1": "be2144beafda3cd6dd3e2978476b85404723f4439f5ed902aa6a1047a4c6dd6e",
+  "sayfa.html": "3b05608d87caa20ed4ecc9479cfaad7e866fd73df89dfafcf20896a4334958ff",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
