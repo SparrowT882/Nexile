@@ -1,20 +1,18 @@
 {
- "surum": 16,
+ "surum": 17,
  "not": [
-  "Pencereyi büyütünce içerik de büyüyor: tam ekranda üç sütun, daha iri yazı.",
-  "Skiller sekmesi yenilendi: Neden, Ne zaman aç ve Ne zaman bas ayrı kutularda, önemli kelimeler renkli.",
-  "Skill'in kimden beslendiğini ve kimi beslediğini gösteren zincir. Üstüne basınca o skill'e geçer.",
-  "Her skill'de hasar yüzdesi, mana, bekleme süresi, Spirit ve silah şartı, gem'i yükseltince kaç olacağıyla birlikte.",
-  "Açılma sırasında sıradaki skill öne çıkıyor, tamamlananlar gizleniyor."
+  "Eşyalar sekmesine \"Karakterimi tek kodla al\" geldi: Path of Building'den aldığın kodu yapıştır, eşyaların, skill level'ların ve support'ların bir seferde dolsun.",
+  "Yanlış kod yapıştırırsan \"Geri al\" ile eski haline dönersin.",
+  "Neden lazım olduğu, adım adım nasıl yapılacağı ve yapılmaması gerekenler kutunun içinde yazıyor."
  ],
  "dosyalar": {
   "servis.ps1": "158a9497887cbf1595aab17484e9827a038c5d35e2d80997be82a27ae9694bed",
-  "sayfa.html": "31657c267e7fd99ca1d0c7d8b57271e0fc8de063cf8242e50eb3346247eda7e9",
+  "sayfa.html": "d5b1d11f668c8bfb7dc917457b8a550382e716fbc8b8b947617836547787c1c1",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "1869052b89e83fb5d3f750aa44ccb8e167dfe0958edc41c610627671c604ed90",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
   "turkce.json": "8626e6e26c4eddd64754b117db790606cd6df946e04b51d0307b044728c53ac1",
-  "pazar.json": "37860602f8553a0e50ad609b5c074aee2b5b828e9e8802c964221d9af31a35ef",
+  "pazar.json": "e4d3f89b4d459bbb724af23579ce0af15f6cbf28ca341ecf3e77cf4c3ca192a1",
   "simge.ico": "9e7a82f8964dda146ba6e07819259c036e8c47d2d2d48987c59fd06343b4744e"
  }
 }

@@ -9,14 +9,16 @@ Path of Exile 2 için ücretsiz Türkçe yol arkadaşı. Bütün sınıflarla ç
 
 ## Kurulum
 
-1. Yukarıdaki yeşil **Code** düğmesinden **Download ZIP**'e bas.
-2. ZIP'i bir klasöre çıkar ve `KUR.bat`'a çift tıkla.
+1. **[Nexile.zip dosyasını indir](https://github.com/SparrowT882/Nexile/raw/main/Nexile.zip)**
+2. ZIP'i bir klasöre çıkar ve **1 - NEXILE KUR** dosyasına çift tıkla.
 3. Masaüstündeki **Nexile** simgesinden aç.
 
 Windows "bilgisayarınızı korudu" derse: Ek bilgi, Yine de çalıştır. Bu uyarı uygulamanın imzasız olmasından gelir.
 
 Bir kez kurman yeter. Yeni sürüm çıkınca uygulama sorar, sen **Güncelle**'ye basmadan bir şey kurmaz.
-Ayrıntılı kullanım `OKU.txt` içinde.
+Ayrıntılı kullanım ZIP içindeki **2 - Beni Oku** dosyasında.
+
+Yukarıdaki listede duran diğer dosyalar uygulamanın güncelleme dosyalarıdır, tek tek indirmen gerekmez.
 
 ## Gizlilik
 
