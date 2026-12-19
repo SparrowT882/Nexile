@@ -80,32 +80,21 @@ function Open-Page {
   }
   Open-Tarayici
 }
-# Windows'ta WebView2 yoksa Microsoft'un kendi kurucusu, kullanici Evet derse indirilir ve calistirilir
+# Windows'ta WebView2 yoksa Microsoft'un indirme sayfasi acilir. Nexile kurulum dosyasi indirmez ve calistirmaz
 function Get-Calisan { try { return [string][Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString() } catch { return '' } }
 function Read-Evet([string]$m) {
   $u = New-Object System.Windows.Forms.Form; $u.TopMost = $true
   try { return [System.Windows.Forms.MessageBox]::Show($u, $m, 'Nexile', 'YesNo', 'Question') -eq 'Yes' } finally { $u.Dispose() }
 }
-function Save-Kurucu([string]$t) {
-  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-  $w = New-Object Net.WebClient; try { $w.DownloadFile('https://go.microsoft.com/fwlink/p/?LinkId=2124703', $t) } finally { $w.Dispose() }
-}
 function Install-Calisan {
   $hayir = Join-Path $Veri 'webview2-istemiyorum.txt'
   if (Test-Path -LiteralPath $hayir) { return $false }
-  if (-not (Read-Evet (Dil "Nexile'ın kendi penceresinde açılması için Windows'un WebView2 adlı parçası gerekiyor, bu bilgisayarda yok.`n`nMicrosoft'un sitesinden indirip kurayım mı? Birkaç dakika sürer. Hayır dersen Nexile tarayıcıda açılır." "Nexile needs a Windows component called WebView2 to open in its own window, and this PC doesn't have it.`n`nDownload and install it from Microsoft? It takes a few minutes. If you choose No, Nexile opens in your browser."))) {
+  if (Read-Evet (Dil "Nexile'ın kendi penceresinde açılması için Windows'un WebView2 adlı parçası gerekiyor, bu bilgisayarda yok.`n`nMicrosoft'un indirme sayfasını açayım mı? Orada Evergreen Bootstrapper'ı indirip çalıştır, bitince Nexile'ı kapatıp yeniden aç. Hayır dersen Nexile tarayıcıda açılmaya devam eder." "Nexile needs a Windows component called WebView2 to open in its own window, and this PC doesn't have it.`n`nOpen Microsoft's download page? Download and run the Evergreen Bootstrapper there, then close Nexile and open it again. If you choose No, Nexile keeps opening in your browser.")) {
+    Start-Process 'https://developer.microsoft.com/microsoft-edge/webview2/#download-section'
+  } else {
     try { [IO.File]::WriteAllText($hayir, (Dil 'Yeniden sorulsun istersen bu dosyayi sil.' 'Delete this file to be asked again.')) } catch { }
-    return $false
   }
-  $t = Join-Path ([IO.Path]::GetTempPath()) 'MicrosoftEdgeWebview2Setup.exe'
-  try {
-    Save-Kurucu $t
-    $i = Get-AuthenticodeSignature -LiteralPath $t
-    if ($i.Status -ne 'Valid' -or $i.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw (Dil 'indirilen dosya doğrulanamadı' 'the downloaded file could not be verified') }
-    $p = Start-Process -FilePath $t -ArgumentList '/install' -PassThru -Wait
-    if (Get-Calisan) { return $true }
-    throw ((Dil 'WebView2 kurulamadı, kod' 'WebView2 could not be installed, code') + " $($p.ExitCode)")
-  } catch { Show-Neden $_.Exception.Message; return $false } finally { try { [IO.File]::Delete($t) } catch { } }
+  return $false
 }
 function New-Gorunum([string]$adres) {
   $w = New-Object Microsoft.Web.WebView2.WinForms.WebView2
@@ -339,11 +328,13 @@ function Get-BuildText([string]$u) {
   return [string]$r.Content
 }
 
-# Mobalytics rehberi normal tarayicida acilir. Indirme dugmesine kullanici basar, servis sayfanin icini okumaz.
+# Mobalytics ve Maxroll rehberi normal tarayicida acilir. Indirme dugmesine kullanici basar, servis sayfanin icini okumaz.
 # Yalnizca bu bekleme sirasinda Indirilenler klasorune bakilir ve yalnizca yeni inen build dosyasi alinir.
 $bekleme = $null
 function Get-Rehber([string]$u) {
   if ($u -match '^(?:https?://)?(?:www\.)?mobalytics\.gg/((?:\w\w_\w\w/)?poe-2/[\w\-/%.]+)') { return 'https://mobalytics.gg/' + $Matches[1] }
+  # Maxroll: sayfa dogrudan indirme dugmesinin oldugu bolumde acilir
+  if ($u -match '^(?:https?://)?(?:www\.)?maxroll\.gg/(poe2/build-guides/[\w\-]+)') { return 'https://maxroll.gg/' + $Matches[1] + '#build-file-export-header' }
   return $null
 }
 function Get-Indirilenler {
