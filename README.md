@@ -1,5 +1,10 @@
 # Nexile
 
+> ### Build'leri anlamak zor mu geliyor?
+> **Beğendiğin build'i kopyala, yapıştır. Gerisini Nexile adım adım söylesin.**
+>
+> *Builds too confusing? Copy one you like, paste it, and Nexile walks you through it step by step.*
+
 Path of Exile 2 için ücretsiz Türkçe yol arkadaşı. Bütün sınıflarla çalışır, Windows gerekir.
 
 - Build'ini takip eder: sıradaki pasifler, skiller, support'lar ve eşyalar
