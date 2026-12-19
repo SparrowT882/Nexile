@@ -1,15 +1,20 @@
 {
- "surum": 17,
+ "surum": 19,
  "not": [
-  "Eşyalar sekmesine \"Karakterimi tek kodla al\" geldi: Path of Building'den aldığın kodu yapıştır, eşyaların, skill level'ların ve support'ların bir seferde dolsun.",
-  "Yanlış kod yapıştırırsan \"Geri al\" ile eski haline dönersin.",
-  "Neden lazım olduğu, adım adım nasıl yapılacağı ve yapılmaması gerekenler kutunun içinde yazıyor."
+  "Daha sade görünüm, renk temaları ve İngilizce",
+  "Birden fazla karakterin varsa bulunduğun bölge artık doğru karaktere yazılır.",
+  "Nexile tarayıcı sekmesinde açılıyorsa düzeldi: Edge, Chrome, Brave ya da Vivaldi kuruluysa ayrı pencerede açılır."
+ ],
+ "en": [
+  "A simpler look, colour themes and English",
+  "If you have more than one character, the area you are in now goes to the right one.",
+  "Fixed Nexile opening in a browser tab: it opens in its own window if Edge, Chrome, Brave or Vivaldi is installed."
  ],
  "dosyalar": {
-  "servis.ps1": "158a9497887cbf1595aab17484e9827a038c5d35e2d80997be82a27ae9694bed",
-  "sayfa.html": "d5b1d11f668c8bfb7dc917457b8a550382e716fbc8b8b947617836547787c1c1",
+  "servis.ps1": "da0c160119c95767e5e13554d032dbed318cccf893522f86449acc8024360648",
+  "sayfa.html": "d96ff6fed983768ddc6cafc12cb51641508644610ccdbed542e8b77d2d1e267d",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
-  "gemler.json": "1869052b89e83fb5d3f750aa44ccb8e167dfe0958edc41c610627671c604ed90",
+  "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
   "turkce.json": "8626e6e26c4eddd64754b117db790606cd6df946e04b51d0307b044728c53ac1",
   "pazar.json": "e4d3f89b4d459bbb724af23579ce0af15f6cbf28ca341ecf3e77cf4c3ca192a1",

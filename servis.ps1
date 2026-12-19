@@ -12,18 +12,29 @@ if (-not $Veri -and $env:LOCALAPPDATA -and -not $ClipTest) { $Veri = Join-Path $
 $kayit = if ($Veri) { Join-Path $Veri 'kayit.json' } else { '' }
 
 # Uygulama kipinde siyah pencere yok, mesajlar kutuda cikar.
+# Windows dili Turkce degilse mesajlar Ingilizce
+function Dil([string]$t, [string]$e) { if ([Globalization.CultureInfo]::CurrentUICulture.Name -like 'tr*') { $t } else { $e } }
 function Say([string]$m) {
   if ($App -and -not $ClipTest) { Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show($m, 'Nexile') } else { Write-Host $m }
 }
+function Find-Browser {
+  $yol = [ordered]@{ 'msedge.exe' = 'Microsoft\Edge\Application'; 'chrome.exe' = 'Google\Chrome\Application'; 'brave.exe' = 'BraveSoftware\Brave-Browser\Application'; 'vivaldi.exe' = 'Vivaldi\Application' }
+  foreach ($ad in $yol.Keys) {
+    foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:ProgramW6432, $env:LOCALAPPDATA) {
+      if ($r) { $f = Join-Path (Join-Path $r $yol[$ad]) $ad; if (Test-Path -LiteralPath $f) { return $f } }
+    }
+    foreach ($k in 'HKCU:', 'HKLM:') {
+      foreach ($alt in 'SOFTWARE', 'SOFTWARE\WOW6432Node') {
+        $f = try { (Get-ItemProperty -LiteralPath "$k\$alt\Microsoft\Windows\CurrentVersion\App Paths\$ad" -ErrorAction Stop).'(default)' } catch { '' }
+        if ($f) { $f = $f.Trim([char]34); if (Test-Path -LiteralPath $f) { return $f } }
+      }
+    }
+  }
+}
 function Open-Page {
   if ($ClipTest -or $Sessiz) { return }
-  if ($App) {
-    $exe = foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) {
-      if ($r) { foreach ($t in 'Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe') { $f = Join-Path $r $t; if (Test-Path -LiteralPath $f) { $f } } }
-    }
-    $exe = @($exe | Sort-Object { $_ -notlike '*msedge.exe' })[0]
-    if ($exe) { Start-Process -FilePath $exe -ArgumentList "--app=$url", '--window-size=1140,900'; return }
-  }
+  $exe = Find-Browser
+  if ($exe) { try { Start-Process -FilePath $exe -ArgumentList "--app=$url", '--window-size=1140,900'; return } catch { } }
   Start-Process $url
 }
 
@@ -75,10 +86,10 @@ function Find-Log {
     foreach ($p in "Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt", "Grinding Gear Games\Path of Exile 2\logs\Client.txt", "Path of Exile 2\logs\Client.txt", "Program Files (x86)\Steam\$tail", "SteamLibrary\$tail", "Steam\$tail", "Games\Path of Exile 2\logs\Client.txt", "Program Files\Epic Games\PathOfExile2\logs\Client.txt") { $list += $r + $p }
   }
   foreach ($p in $list) { if ($p -and (Test-Path -LiteralPath $p)) { return $p } }
-  Write-Host 'Client.txt bulunamadi. Acilan pencereden oyun klasorundeki logs\Client.txt dosyasini sec.'
+  Write-Host (Dil 'Client.txt bulunamadi. Acilan pencereden oyun klasorundeki logs\Client.txt dosyasini sec.' 'Client.txt was not found. Pick logs\Client.txt from your game folder in the window that opens.')
   Add-Type -AssemblyName System.Windows.Forms
   $f = New-Object System.Windows.Forms.OpenFileDialog
-  $f.Title = 'Path of Exile 2\logs\Client.txt dosyasini sec'
+  $f.Title = Dil 'Path of Exile 2\logs\Client.txt dosyasini sec' 'Pick Path of Exile 2\logs\Client.txt'
   $f.Filter = 'Client.txt|Client.txt'
   if ($f.ShowDialog() -ne 'OK') { return $null }
   New-Item -ItemType Directory -Force -Path (Split-Path $saved) | Out-Null
@@ -87,7 +98,7 @@ function Find-Log {
 }
 
 if (-not $Log) { $Log = Find-Log }
-if (-not $Log) { Say 'Client.txt secilmedi, uygulama kapaniyor.'; exit 1 }
+if (-not $Log) { Say (Dil 'Client.txt secilmedi, uygulama kapaniyor.' 'No Client.txt was picked, the app will close.'); exit 1 }
 
 # Sohbet satirlari disarida kalir: yalnizca oyunun kendi yazdigi satirlar eslesir.
 $rx = New-Object regex('^(\S+ \S+) .*?\[(?:INFO|DEBUG) Client \d+\] ((?:: \S+ \([^)]+\) is now level \d+|: \S+ \([^)]+\) artık \d+\. seviyede|: \S+ has received .+|: You have received \d+ .+|\[SCENE\] Set Source \[[^(\]][^\]]*\]|Successfully (?:un)?allocated passive skill id: .+|Async connecting to \S+\.login\.\S+|Generating level \d+ area "[^"]+").*)$', 'Compiled')
@@ -222,13 +233,13 @@ $srv = New-Object System.Net.HttpListener
 $srv.Prefixes.Add($url)
 try { $srv.Start() } catch {
   $eski = try { (Invoke-WebRequest -Uri ($url + 'surum') -UseBasicParsing -TimeoutSec 4).Content } catch { '' }
-  if ($eski -ne $surum) { Say 'Servisin eski bir surumu acik. Once onun siyah penceresini kapat, sonra yeniden ac.'; exit }
+  if ($eski -ne $surum) { Say (Dil 'Servisin eski bir surumu acik. Once onun siyah penceresini kapat, sonra yeniden ac.' 'An older version is still running. Close its black window first, then open Nexile again.'); exit }
   Open-Page
   exit
 }
 Write-Host "Log: $Log"
-Write-Host "Sayfa: $url"
-Write-Host 'Sayfadaki Online dugmesine basana kadar hicbir sey okunmaz. Kapatmak icin bu pencereyi kapat.'
+Write-Host "Nexile: $url"
+Write-Host (Dil 'Sayfadaki Online dugmesine basana kadar hicbir sey okunmaz. Kapatmak icin bu pencereyi kapat.' 'Nothing is read until you press Go online on the page. Close this window to quit.')
 Open-Page
 
 function Send($ctx, [string]$body, [string]$type, [int]$code = 200) {
@@ -260,7 +271,12 @@ while ($true) {
       $o = $q.Headers['Origin']
       $mine = (-not $o) -or ($o -eq $url.TrimEnd('/'))
       switch ($q.Url.AbsolutePath) {
-        '/' { Send $c ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'sayfa.html'), $utf8)) 'text/html; charset=utf-8' }
+        '/' {
+          # sayfa.html iki dili birden tasir: once Turkce, isaretten sonra Ingilizce
+          $h = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'sayfa.html'), $utf8); $k = $h.IndexOf('<!--NEXILE-EN-->')
+          if ($k -ge 0) { if ($q.Url.Query -match '[?&]dil=en(&|$)') { $h = $h.Substring($k + 16) } else { $h = $h.Substring(0, $k) } }
+          Send $c $h 'text/html; charset=utf-8'
+        }
         '/gemler.json' { Send $c ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'gemler.json'), $utf8)) 'application/json; charset=utf-8' }
         '/build' {
           $u = Get-BuildUrl $q.QueryString['u']
@@ -274,7 +290,7 @@ while ($true) {
         '/kisisel.json' { $f = Join-Path $PSScriptRoot 'kisisel.json'; Send $c $(if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f, $utf8) } else { '{}' }) 'application/json; charset=utf-8' }
         '/guncel' {
           $y = Find-Yeni ($q.Url.Query -eq '?yenile')
-          $r = if ($y) { @{ simdi = $no; yeni = [int]$y.surum; not = [string[]]@($y.not) } } else { @{ simdi = $no } }
+          $r = if ($y) { @{ simdi = $no; yeni = [int]$y.surum; not = [string[]]@($y.not); en = [string[]]@($y.en | Where-Object { $_ }) } } else { @{ simdi = $no } }
           Send $c (ConvertTo-Json -InputObject $r -Compress) 'application/json; charset=utf-8'
         }
         '/guncelle' {
