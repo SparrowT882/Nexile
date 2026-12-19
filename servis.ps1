@@ -42,22 +42,32 @@ $wv = [ordered]@{
   'Microsoft.Web.WebView2.WinForms.dll' = 'C48F8D729DC531288D2C53A6241EFFE7922ED1B947850B2442008A945C098C48'
   'WebView2Loader.dll' = 'EB5335EDEAA6F2122C044E82AAB2351DC8C9B4E0FE5E578C71922FB61BE285E7'
 }
+# Kendi penceresi acilamazsa sebebi veri klasorune yazilir, ayni sebep ayni surumde bir kez gosterilir
+function Show-Neden([string]$m) {
+  $d = "surum $no, Windows $([Environment]::OSVersion.Version), $m"; $f = Join-Path $Veri 'pencere-hata.txt'
+  try {
+    [void][IO.Directory]::CreateDirectory($Veri)
+    if ((Test-Path -LiteralPath $f) -and ([IO.File]::ReadAllText($f, $utf8)).Contains($d)) { return }
+    [IO.File]::AppendAllText($f, $d + [Environment]::NewLine, $utf8)
+  } catch { }
+  Say ((Dil 'Nexile kendi penceresini açamadı, tarayıcıda açılacak. Sebep:' 'Nexile could not open its own window, it will open in your browser. Reason:') + "`n`n$m")
+}
 function Test-Wv([string]$a) {
   $f = Join-Path $PSScriptRoot $a
   return (Test-Path -LiteralPath $f) -and (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -eq $wv[$a]
 }
 function Get-Wv {
-  if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { return $false }
+  if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { Show-Neden (Dil "64 bit Windows gerekiyor ($env:PROCESSOR_ARCHITECTURE)" "64-bit Windows is needed ($env:PROCESSOR_ARCHITECTURE)"); return $false }
   foreach ($a in $wv.Keys) {
     if (Test-Wv $a) { continue }
     # Eski surumden guncelleyende dosyalar yoktur, bir kez indirilir
-    if (-not (Get-Adres)) { return $false }
+    if (-not (Get-Adres)) { Show-Neden "$a"; return $false }
     $t = Join-Path $PSScriptRoot "$a.yeni"
     try {
       [IO.File]::WriteAllBytes($t, (Get-Uzak "pencere/$a"))
-      if ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -ne $wv[$a] -or (Get-AuthenticodeSignature -LiteralPath $t).Status -ne 'Valid') { return $false }
+      if ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -ne $wv[$a] -or (Get-AuthenticodeSignature -LiteralPath $t).Status -ne 'Valid') { throw (Dil 'dosya doğrulanamadı' 'the file could not be verified') }
       [IO.File]::Copy($t, (Join-Path $PSScriptRoot $a), $true)
-    } catch { return $false } finally { if (Test-Path -LiteralPath $t) { [IO.File]::Delete($t) } }
+    } catch { Show-Neden "$($a): $($_.Exception.Message)"; return $false } finally { if (Test-Path -LiteralPath $t) { [IO.File]::Delete($t) } }
   }
   return $true
 }
@@ -70,6 +80,33 @@ function Open-Page {
   }
   Open-Tarayici
 }
+# Windows'ta WebView2 yoksa Microsoft'un kendi kurucusu, kullanici Evet derse indirilir ve calistirilir
+function Get-Calisan { try { return [string][Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString() } catch { return '' } }
+function Read-Evet([string]$m) {
+  $u = New-Object System.Windows.Forms.Form; $u.TopMost = $true
+  try { return [System.Windows.Forms.MessageBox]::Show($u, $m, 'Nexile', 'YesNo', 'Question') -eq 'Yes' } finally { $u.Dispose() }
+}
+function Save-Kurucu([string]$t) {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  $w = New-Object Net.WebClient; try { $w.DownloadFile('https://go.microsoft.com/fwlink/p/?LinkId=2124703', $t) } finally { $w.Dispose() }
+}
+function Install-Calisan {
+  $hayir = Join-Path $Veri 'webview2-istemiyorum.txt'
+  if (Test-Path -LiteralPath $hayir) { return $false }
+  if (-not (Read-Evet (Dil "Nexile'ın kendi penceresinde açılması için Windows'un WebView2 adlı parçası gerekiyor, bu bilgisayarda yok.`n`nMicrosoft'un sitesinden indirip kurayım mı? Birkaç dakika sürer. Hayır dersen Nexile tarayıcıda açılır." "Nexile needs a Windows component called WebView2 to open in its own window, and this PC doesn't have it.`n`nDownload and install it from Microsoft? It takes a few minutes. If you choose No, Nexile opens in your browser."))) {
+    try { [IO.File]::WriteAllText($hayir, (Dil 'Yeniden sorulsun istersen bu dosyayi sil.' 'Delete this file to be asked again.')) } catch { }
+    return $false
+  }
+  $t = Join-Path ([IO.Path]::GetTempPath()) 'MicrosoftEdgeWebview2Setup.exe'
+  try {
+    Save-Kurucu $t
+    $i = Get-AuthenticodeSignature -LiteralPath $t
+    if ($i.Status -ne 'Valid' -or $i.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw (Dil 'indirilen dosya doğrulanamadı' 'the downloaded file could not be verified') }
+    $p = Start-Process -FilePath $t -ArgumentList '/install' -PassThru -Wait
+    if (Get-Calisan) { return $true }
+    throw ((Dil 'WebView2 kurulamadı, kod' 'WebView2 could not be installed, code') + " $($p.ExitCode)")
+  } catch { Show-Neden $_.Exception.Message; return $false } finally { try { [IO.File]::Delete($t) } catch { } }
+}
 function New-Gorunum([string]$adres) {
   $w = New-Object Microsoft.Web.WebView2.WinForms.WebView2
   $w.Dock = 'Fill'; $w.DefaultBackgroundColor = $renk
@@ -78,7 +115,7 @@ function New-Gorunum([string]$adres) {
   $w.CreationProperties = $k
   $w.add_CoreWebView2InitializationCompleted({
     param($g, $e)
-    if (-not $e.IsSuccess) { $script:olmadi = $true; $form.Close(); return }
+    if (-not $e.IsSuccess) { $script:olmadi = $true; $script:neden = [string]$e.InitializationException.Message; $form.Close(); return }
     $g.CoreWebView2.Settings.IsStatusBarEnabled = $false
     # Nexile disindaki adresler normal tarayicida acilir
     $g.CoreWebView2.add_NewWindowRequested({
@@ -131,7 +168,7 @@ function Open-Mini([string]$adres) {
   $script:mini.Show()
 }
 if ($Pencere) {
-  $script:olmadi = $false; $script:mini = $null
+  $script:olmadi = $false; $script:neden = ''; $script:mini = $null
   $benim = $true; $tek = New-Object Threading.Mutex ($false, 'Nexile.Pencere'); try { $benim = $tek.WaitOne(0) } catch [Threading.AbandonedMutexException] { }
   $cagri = New-Object Threading.EventWaitHandle ($false, 'AutoReset', 'Nexile.OneGel')
   # Zaten acik bir pencere varsa ikincisi acilmaz, o one gelir
@@ -151,7 +188,7 @@ public static class NexilePencere {
     [System.Windows.Forms.Application]::EnableVisualStyles()
     foreach ($a in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll') { [void][Reflection.Assembly]::UnsafeLoadFrom((Join-Path $PSScriptRoot $a)) }
     [Microsoft.Web.WebView2.Core.CoreWebView2Environment]::SetLoaderDllFolderPath($PSScriptRoot)
-    [void][Microsoft.Web.WebView2.Core.CoreWebView2Environment]::GetAvailableBrowserVersionString()
+    if (-not (Get-Calisan) -and -not (Install-Calisan)) { Open-Tarayici; exit }
     $renk = [System.Drawing.Color]::FromArgb(15, 13, 10)
     $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $olcek = $g0.DpiX / 96; $g0.Dispose()
     if ($Veri) { [void][IO.Directory]::CreateDirectory($Veri) }
@@ -164,8 +201,8 @@ public static class NexilePencere {
     $saat.add_Tick({ if ($cagri.WaitOne(0)) { if ($form.WindowState -eq 'Minimized') { $form.WindowState = 'Normal' }; $form.TopMost = $true; $form.Activate(); $form.TopMost = $false } })
     $saat.Start()
     [System.Windows.Forms.Application]::Run($form)
-  } catch { $script:olmadi = $true }
-  if ($script:olmadi) { Open-Tarayici; exit }
+  } catch { $script:olmadi = $true; $script:neden = $_.Exception.Message }
+  if ($script:olmadi) { Show-Neden $script:neden; Open-Tarayici; exit }
   try { [void](Invoke-WebRequest -Uri ($url + 'kapan') -Method Post -UseBasicParsing -TimeoutSec 4) } catch { }
   exit
 }

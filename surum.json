@@ -1,14 +1,14 @@
 {
- "surum": 20,
+ "surum": 21,
  "not": [
-  "Nexile'ın kendi penceresi var, Mobalytics neredeyse tek tık"
+  "Nexile tarayıcıda açılıyorsa: Windows'ta eksik olan WebView2 parçasını sorup kurar, sonra kendi penceresinde açılır."
  ],
  "en": [
-  "Nexile has its own window, and Mobalytics takes almost one click"
+  "If Nexile opens in your browser: it now offers to install the missing WebView2 component, then opens in its own window."
  ],
  "dosyalar": {
-  "servis.ps1": "7b8dee7815a41a1994051431e9c501567daf87deff63d54d13bf32726b1b2c16",
-  "sayfa.html": "fff4e4a8ed5698891db831b9108014087a51fdc54601f8dbde9c18451b1bf016",
+  "servis.ps1": "4f3664728e6250e6715f7bb5f496b607c6df79b051bf3d146de2a0337245a202",
+  "sayfa.html": "1934ff50b8e0d7c6e2086d594a3f179fe806a5157dc9a42d37cd1707f6a52093",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
