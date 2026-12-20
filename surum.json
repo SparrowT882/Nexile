@@ -1,14 +1,16 @@
 {
- "surum": 27,
+ "surum": 28,
  "not": [
-  "Silah yerin boşken her silaha \"Tak\" demiyor"
+  "Ayrıntılı pasif ağacı ve yeni skill görselleri",
+  "İmleci bir pasifin üzerine getirince açıklaması hemen yanında çıkar. Keystone adları uzaktan da okunur."
  ],
  "en": [
-  "An empty weapon slot no longer means \"Equip\" for every weapon"
+  "A detailed passive tree and new skill art",
+  "Hover over a passive and its description shows right next to it. Keystone names are readable from far away."
  ],
  "dosyalar": {
   "servis.ps1": "be2144beafda3cd6dd3e2978476b85404723f4439f5ed902aa6a1047a4c6dd6e",
-  "sayfa.html": "9344becc04be02c064da5cdfe87ea51db85fda9eb03cafc7d3510574721a6a13",
+  "sayfa.html": "f7ec9363f20e189d53c0d22f874bfd2862aab6346c258867ec01b2ebfc43eb54",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
