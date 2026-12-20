@@ -344,6 +344,23 @@ function Get-Indirilenler {
   if (-not $d -or -not (Test-Path -LiteralPath $d)) { $d = Join-Path $env:USERPROFILE 'Downloads' }
   return $d
 }
+# Yalnizca "Indirilenler'de bul" dugmesine basilinca: klasordeki build dosyalari, en yenisi once
+function Find-Build {
+  $d = Get-Indirilenler; $liste = New-Object System.Collections.ArrayList; $top = 0
+  if (-not $d -or -not (Test-Path -LiteralPath $d)) { return ,$liste }
+  Add-Type -AssemblyName System.IO.Compression
+  foreach ($f in @(Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Extension -in '.zip', '.build' -and $_.Length -gt 0 -and $_.Length -lt 1MB } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 80)) {
+    try { $b = [IO.File]::ReadAllBytes($f.FullName) } catch { continue }
+    if ($f.Extension -eq '.zip') {
+      $var = $false
+      try { $m = New-Object IO.MemoryStream(, $b); $z = New-Object IO.Compression.ZipArchive($m); $var = [bool]@($z.Entries | Where-Object { $_.Name -like '*.build' }).Count; $z.Dispose() } catch { }
+      if (-not $var) { continue }
+    }
+    $top += $b.Length; if ($top -gt 6MB) { break }
+    [void]$liste.Add(@{ ad = $f.Name; b = [Convert]::ToBase64String($b) })
+  }
+  return ,$liste
+}
 function Find-Indirilen {
   $d = Get-Indirilenler
   if (-not $bekleme -or -not $d -or -not (Test-Path -LiteralPath $d)) { return $null }
@@ -485,6 +502,11 @@ while ($true) {
           $bekleme = [DateTime]::UtcNow; $alinan.Clear()
           if (-not $ClipTest) { Start-Process $u }
           Send $c $u 'text/plain'
+        }
+        '/bul' {
+          if ($q.HttpMethod -ne 'POST' -or -not $mine) { Send $c '[]' 'application/json' 403; break }
+          $l = Find-Build
+          Send $c $(if ($l.Count) { ConvertTo-Json -InputObject @($l.ToArray()) -Depth 3 -Compress } else { '[]' }) 'application/json; charset=utf-8'
         }
         '/indirilen' {
           if (-not $mine) { Send $c '{}' 'application/json' 403; break }
