@@ -1,14 +1,14 @@
 {
- "surum": 30,
+ "surum": 31,
  "not": [
-  "Yeni görünüm ve daha kullanışlı küçük pencere"
+  "Daha sade görünüm: tek yazı tipi, kısa başlıklar, daha az yazı."
  ],
  "en": [
-  "A new look and a more useful small window"
+  "A cleaner look: one font, short headings, less text."
  ],
  "dosyalar": {
   "servis.ps1": "79e47037c11dd61db850a9742cb2259f122bc757a334ef675bff6a3ee83e8274",
-  "sayfa.html": "a4e5a2753b0b1aa733c31240270d353b2560927732467365867fd8e87caabdf5",
+  "sayfa.html": "3a39be9caf101aa7d885c1a9e124367cd27dbbb7084fdd4736cf1de1b236f094",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
