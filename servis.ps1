@@ -178,7 +178,7 @@ public static class NexilePencere {
     foreach ($a in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll') { [void][Reflection.Assembly]::UnsafeLoadFrom((Join-Path $PSScriptRoot $a)) }
     [Microsoft.Web.WebView2.Core.CoreWebView2Environment]::SetLoaderDllFolderPath($PSScriptRoot)
     if (-not (Get-Calisan) -and -not (Install-Calisan)) { Open-Tarayici; exit }
-    $renk = [System.Drawing.Color]::FromArgb(15, 13, 10)
+    $renk = [System.Drawing.Color]::FromArgb(23, 21, 17)
     $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $olcek = $g0.DpiX / 96; $g0.Dispose()
     if ($Veri) { [void][IO.Directory]::CreateDirectory($Veri) }
     $yer = Join-Path $Veri 'pencere.txt'; $yerMini = Join-Path $Veri 'pencere-mini.txt'
@@ -259,7 +259,7 @@ if (-not $Log) { $Log = Find-Log }
 if (-not $Log) { Say (Dil 'Client.txt secilmedi, uygulama kapaniyor.' 'No Client.txt was picked, the app will close.'); exit 1 }
 
 # Sohbet satirlari disarida kalir: yalnizca oyunun kendi yazdigi satirlar eslesir.
-$rx = New-Object regex('^(\S+ \S+) .*?\[(?:INFO|DEBUG) Client \d+\] ((?:: \S+ \([^)]+\) is now level \d+|: \S+ \([^)]+\) artık \d+\. seviyede|: \S+ has received .+|: You have received \d+ .+|\[SCENE\] Set Source \[[^(\]][^\]]*\]|Successfully (?:un)?allocated passive skill id: .+|Async connecting to \S+\.login\.\S+|Generating level \d+ area "[^"]+").*)$', 'Compiled')
+$rx = New-Object regex('^(\S+ \S+) .*?\[(?:INFO|DEBUG) Client \d+\] ((?:: \S+ \([^)]+\) is now level \d+|: \S+ \([^)]+\) artık \d+\. seviyede|: \S+ has been slain|: \S+ has received .+|: You have received \d+ .+|\[SCENE\] Set Source \[[^(\]][^\]]*\]|Successfully (?:un)?allocated passive skill id: .+|Async connecting to \S+\.login\.\S+|Generating level \d+ area "[^"]+").*)$', 'Compiled')
 $lines = New-Object 'System.Collections.Generic.List[string]'
 $clips = New-Object 'System.Collections.Generic.List[string]'
 $script:pos = [long]0
