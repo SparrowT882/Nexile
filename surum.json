@@ -1,14 +1,14 @@
 {
- "surum": 34,
+ "surum": 35,
  "not": [
-  "Takıldığın yeri Nexile da görür"
+  "Eşyalar'da sıradaki act boss'unun hasar türleri ve dirençlerine göre ne kadarının sana geçtiği yazıyor."
  ],
  "en": [
-  "Nexile notices where you are stuck"
+  "Items now shows the next act boss's damage types and how much of each gets through your resistances."
  ],
  "dosyalar": {
   "servis.ps1": "79bffb8e1c6bd0ae7e1720cbd4f2521472cb727304a32ef8d62333855a5d89f1",
-  "sayfa.html": "aca69ee66a6b3b68f6ca2d5d8e72a671e4c19018ea491a0ed9d8dfaf8d1396ac",
+  "sayfa.html": "ae92f3ff260f34eb53b4c2ca96e1f82fcac6b2757c4714d648b05e61849c6db6",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
