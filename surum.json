@@ -1,20 +1,20 @@
 {
- "surum": 36,
+ "surum": 37,
  "not": [
-  "Silah craft rehberi",
-  "Eşyalar sekmesinde: hangi beyaz silahı alacağın ve hangi orb'u hangi sırayla basacağın.",
-  "Küçük pencerede de var: \"Craft\" yazısına bas, adımlar açılsın.",
-  "Silahının yumruğunu geçmesi için ne kadar güçlenmesi gerektiğini de söylüyor."
+  "Daha okunur",
+  "Küçük pencerede ilk öneri artık yarım kalmıyor; diğerlerine basınca tamamı açılıyor.",
+  "\"Eşyalarını okut\" yazısı kısaldı.",
+  "Ascendancy önerisindeki İngilizce satır Türkçe oldu."
  ],
  "en": [
-  "Weapon craft guide",
-  "In the Items tab: which white weapon to take and which orbs to use, in order.",
-  "Also in the small window: click \"Craft\" to open the steps.",
-  "It also says how much stronger the weapon must get to beat your fists."
+  "Easier to read",
+  "In the small window the first tip is no longer cut off; click the others to see all of it.",
+  "The \"read your items\" tip is shorter.",
+  "The ascendancy tip reads more clearly."
  ],
  "dosyalar": {
   "servis.ps1": "79bffb8e1c6bd0ae7e1720cbd4f2521472cb727304a32ef8d62333855a5d89f1",
-  "sayfa.html": "a638b86c5a5e2aa07105b0914c1f5f364093f41ba345002a8bd74d0ebafa929a",
+  "sayfa.html": "21b892e3f07aa118bfd3c24a4ad1a426a342e9b04e20ad956435b47d5d5b7a21",
   "agac.json": "810ff4dafeb1eae2164ba8d61af4353bdebaef0b18625d4c45b3cbb9bed8e772",
   "gemler.json": "222641bd78f9c3bcf81b8e63357d8608cb6369d5df3830847e7ee170afea8b47",
   "resim.json": "5cfa36d09582c461737ad7a94bfb92b8d5be3a133f2f44ffd099435504c476d0",
